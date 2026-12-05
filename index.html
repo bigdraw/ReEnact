@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReEnact · Re-enact, Don't Reconstruct</title>
+  <meta name="description" content="ReEnact: Compiling human videos into physically grounded humanoid data. A coding agent re-enacts first- or third-person human videos as verified whole-body humanoid motion with exact labels.">
+  <meta name="citation_title" content="Re-enact, Don't Reconstruct: Compiling Human Videos into Physically Grounded Humanoid Data">
+  <meta name="citation_arxiv_id" content="2612.01632">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://bigdraw.github.io/ReEnact/">
+  <meta property="og:title" content="Re-enact, Don't Reconstruct: Compiling Human Videos into Physically Grounded Humanoid Data">
+  <meta property="og:description" content="A coding agent re-enacts human videos as verified whole-body humanoid motion with exact labels. arXiv:2612.01632">
+  <meta property="og:image" content="https://bigdraw.github.io/ReEnact/assets/img/c12_ego_third.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0c0e11">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css?v=17">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2319b394'/%3E%3Cpath d='M9 22V10h6.5a4 4 0 0 1 0 8H9m6 0 6 4' stroke='%230c0e11' stroke-width='2.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg class="brand-mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#19b394"/><path d="M9 22V10h6.5a4 4 0 0 1 0 8H9m6 0 6 4" stroke="#0c0e11" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ReEnact
+    </a>
+    <ul>
+      <li><a href="#idea">Idea</a></li>
+      <li><a href="#demos">Demos</a></li>
+      <li><a href="#method">Method</a></li>
+      <li><a href="#labels">Labels</a></li>
+      <li><a href="#edits">3D Edits</a></li>
+      <li><a href="#transfer">Sim-to-real</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#bibtex">BibTeX</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ================================================================ HERO -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-head">
+      <h1>Re-enact, Don't <span class="strike">Reconstruct</span></h1>
+      <p class="tagline"><em>Compiling human videos into physically grounded humanoid data</em></p>
+      <p class="sub">A coding agent reads <b>what happens</b> in a first- or third-person human video, writes it as a short task program, and compiles it into whole-body humanoid motion that is <b>verified physically feasible before a single frame is rendered</b>. Every image and every label comes from that one motion.</p>
+      <div class="authors">
+        <div class="names">
+          <span>Zhuo Chen<sup>1*</sup></span><span>Yuyu Yang<sup>1*</sup></span><span>Heyang Zhang<sup>1*</sup></span><span>Chengkun Li<sup>2</sup></span><span>Chenglei Li<sup>1</sup></span><span>Zhongxing Ren<sup>1</sup></span><span>Haoyu Lei<sup>1</sup></span><span>Ling Ding<sup>1</sup></span><span>Yi Gu<sup>1</sup></span><span>Peng Su<sup>1</sup></span><span>Jin Pan<sup>1†</sup></span>
+        </div>
+        <div class="aff"><sup>1</sup>Yinwang Intelligent Technology &nbsp;·&nbsp; <sup>2</sup>The Chinese University of Hong Kong</div>
+        <div class="aff note"><sup>*</sup>Equal contribution &nbsp;·&nbsp; <sup>†</sup>Corresponding author</div>
+      </div>
+      <div class="btns">
+        <a class="btn primary" href="https://arxiv.org/pdf/2612.01632" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Paper</a>
+        <a class="btn" href="https://arxiv.org/abs/2612.01632" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>arXiv</a>
+        <span class="btn off" aria-disabled="true" title="Code coming soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Code <span class="soon">coming soon</span></span>
+        <a class="btn" href="#bibtex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h12v16l-6-4-6 4z"/></svg>BibTeX</a>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-side">
+        <div class="panel side-src">
+          <video data-src="assets/videos/c12_ego_src.mp4" poster="assets/img/c12_ego_src.jpg" muted loop playsinline autoplay></video>
+          <span class="tag"><span class="dot" style="background:#f0a43a"></span>input · human head camera</span>
+          <span class="tag b">body out of view · RGB only</span>
+        </div>
+        <div class="side-card">
+          <h4>What happens · written by the agent</h4>
+          <div class="act"><span><span class="op">pick</span>(<span class="ob">yellow_cup</span>, left)</span><span class="t">0–1.25 s</span></div>
+          <div class="act"><span><span class="op">pour</span>(<span class="ob">cup</span> → <span class="ob">plant</span>)</span><span class="t">1.25–7 s</span></div>
+          <h4 style="margin-top:4px">Verified before rendering</h4>
+          <div class="checks">
+            <span class="chk">no overlap</span><span class="chk">joint limits</span><span class="chk">ZMP 2.3 cm</span><span class="chk">torque 54%</span><span class="chk">grasp holds</span><span class="chk">stream on target</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="wipe" id="heroWipe">
+          <div class="layer" data-name="Simulation · Blender Cycles"><video data-src="assets/videos/tr_c12e_sim.mp4" muted loop playsinline></video></div>
+          <div class="layer" data-name="Depth · exact label"><video data-src="assets/videos/tr_c12e_depth.mp4" muted loop playsinline></video></div>
+          <div class="layer" data-name="Instance masks · exact label"><video data-src="assets/videos/tr_c12e_seg.mp4" muted loop playsinline></video></div>
+          <div class="layer" data-name="Sim-to-real · same labels"><video data-src="assets/videos/tr_c12e_real1.mp4" muted loop playsinline></video></div>
+          <div class="layer" data-name="New appearance · same labels"><video data-src="assets/videos/tr_c12e_real2.mp4" muted loop playsinline></video></div>
+          <div class="line"></div>
+          <span class="ll"></span><span class="rl"></span>
+          <span class="tag b"><span class="dot"></span>G1 head camera · same viewpoint as the input</span>
+        </div>
+        <div class="wipe-legend">
+          <span>One accepted motion, pixel-aligned layers. Drag to compare.</span>
+          <div class="steps" id="heroSteps"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================================================================ STATS + ABSTRACT -->
+<section style="padding-top:72px">
+  <div class="wrap">
+    <div class="stats rv">
+      <div class="stat good"><div class="n">87–89<small>%</small></div><p>physical feasibility on dual-view ACE household clips from RGB alone (91.1% on clips held out until the system was frozen)</p></div>
+      <div class="stat bad"><div class="n">0<small>%</small></div><p>physically feasible trajectories from 4D reconstruction (GRAIL, V2D) on the same clips, even with scanned object meshes</p></div>
+      <div class="stat good"><div class="n">66.6<small>%</small></div><p>closed-loop success of Ψ<sub>0</sub> on 17-task SIMPLE when trained on re-enactments instead of the original demonstrations (62.4%)</p></div>
+      <div class="stat"><div class="n" data-count="43">0</div><p>DoF per frame, with joint torques, depth, cameras and object poses from the same motion</p></div>
+    </div>
+
+    <div class="abstract rv">
+      <h4>Abstract</h4>
+      <div>
+        <p>Useful demonstrations for humanoid learning span diverse scenes and tasks, satisfy physical constraints, and carry dense per-frame annotations. Human videos are a scalable source, typically used by reconstructing and retargeting human and object motion. However, monocular reconstruction errors often leave the robot penetrating surfaces or losing contact, and the problem becomes ill-posed in egocentric views where most of the body is out of sight.</p>
+        <p>We argue that human video is most valuable for <em>what happens</em> (scene, objects, and actions) rather than <em>how pixels move</em>. We present <b>ReEnact</b>, a data engine that re-enacts human videos at the task level instead of reconstructing them. From a first- or third-person video, a coding agent writes a task specification that a physics-aligned compiler synthesizes and repairs into verified whole-body dexterous motion before rendering. Rendering synchronized multi-view images and multimodal annotations from this single motion ensures exact image–label alignment in simulation. Each demonstration is diversified at two label-preserving levels: re-verified specification edits vary objects, layouts, and timing, while depth-conditioned sim-to-real transfer varies visual appearance.</p>
+        <p>Using RGB alone without 3D scene or object priors, ReEnact produces physically feasible demonstrations across household tasks where 4D reconstruction fails. On a public 17-task humanoid benchmark, a VLA trained on re-enactments of the benchmark's demonstration videos outperforms the same VLA trained on the demonstrations themselves, and multi-view renders compiled from human videos support closed-loop post-training across unseen scenes without teleoperation.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ IDEA -->
+<section class="tint" id="idea">
+  <div class="wrap">
+    <p class="eyebrow">The idea</p>
+    <h2>Keep <em>what happens</em>.<br>Throw away how the pixels move.</h2>
+    <p class="lead">Putting a mug down is the same task whether it is filmed from across the room or from the person's own head. Once only the task is kept, the motion no longer has to be recovered from pixels. It can be generated from a program, and a program can be checked.</p>
+    <div class="routes">
+      <div class="route rv">
+        <div class="kicker">Prior route</div>
+        <h3>Reconstruct, then retarget</h3>
+        <div class="flow">
+          <div class="node"><div><b>Pixels</b><span>body must be visible</span></div></div><div class="ar">→</div>
+          <div class="node hot"><div><b>4D human + object</b><span>monocular depth, occlusion</span></div></div><div class="ar">→</div>
+          <div class="node hot"><div><b>Retarget</b><span>human ≠ robot</span></div></div><div class="ar">→</div>
+          <div class="node"><div><b>Track</b><span>errors still inside</span></div></div>
+        </div>
+        <ul>
+          <li><i class="x">✕</i>Hands pass through the mug, feet sink into the floor; a tracking controller then fails.</li>
+          <li><i class="x">✕</i>Egocentric video shows almost none of the body, so whole-body motion has to be guessed.</li>
+          <li><i class="x">✕</i>Changing the scene means changing pixels, and labels estimated after the fact carry the same errors.</li>
+        </ul>
+      </div>
+      <div class="route ours rv">
+        <div class="kicker">ReEnact</div>
+        <h3>Re-enact from a program</h3>
+        <div class="flow">
+          <div class="node"><div><b>Video</b><span>either viewpoint</span></div></div><div class="ar">→</div>
+          <div class="node"><div><b>Specification</b><span>scene · objects · actions</span></div></div><div class="ar">→</div>
+          <div class="node"><div><b>Compiler</b><span>whole-body motion</span></div></div><div class="ar">→</div>
+          <div class="node ok"><div><b>Checked</b><span>kinematics + dynamics</span></div></div>
+        </div>
+        <ul>
+          <li><i class="v">✓</i>No field asks for a visible body: the same pipeline reads room cameras and head cameras.</li>
+          <li><i class="v">✓</i>Overlap, joint limits, balance, torques and grasps are checked before anything is rendered.</li>
+          <li><i class="v">✓</i>Images and labels come from one accepted motion, and edits are made in the program.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="quote rv">The trade-off is deliberate: ReEnact matches <em>the task</em>, not the exact trajectory of the person.</p>
+  </div>
+</section>
+
+<!-- ================================================================ DEMOS -->
+<section class="dark" id="demos">
+  <div class="wrap">
+    <p class="eyebrow">Demos</p>
+    <h2>From a human video to a <em>verified</em> humanoid, in any room.</h2>
+    <p class="lead">Each demo is one agent session on one real ACE video, read from the person's head camera, where the body is almost never in view, or from a fixed room camera. The robot motion shown has passed every kinematic and MuJoCo dynamics check. The timeline shows the actions the agent wrote, on the source video's clock.</p>
+
+    <div class="filters" id="filters">
+      <button class="pill on" data-f="all">All</button>
+      <button class="pill" data-f="ego">From a head camera</button>
+      <button class="pill" data-f="exo">From a room camera</button>
+      <span class="sep"></span>
+      <button class="pill" data-f="B">Push · open · close</button>
+      <button class="pill" data-f="C">Pick · place · pour</button>
+      <button class="pill" data-f="D">Carry</button>
+    </div>
+
+    <div class="theater">
+      <div class="panel main" id="thMain">
+        <video muted loop playsinline></video>
+        <span class="tag"><span class="dot"></span>G1 · third person</span>
+      </div>
+      <div class="side">
+        <div class="panel" id="thSrc">
+          <video muted loop playsinline></video>
+          <span class="tag"><span class="dot" style="background:#f0a43a"></span><span class="lbl">human video</span></span>
+        </div>
+        <div class="panel" id="thFpv">
+          <video muted loop playsinline></video>
+          <span class="tag"><span class="dot" style="background:#5b8cff"></span>G1 · head camera</span>
+        </div>
+      </div>
+    </div>
+    <div class="infobar">
+      <div>
+        <h3 id="thTitle"></h3>
+        <p class="summary" id="thSummary"></p>
+      </div>
+      <div class="meta" id="thMeta"></div>
+      <div class="timeline" id="thTimeline"><div class="head"></div></div>
+      <div class="tl-cap"><span>actions written by the agent · source time</span><span id="thDur"></span></div>
+    </div>
+    <div class="rail" id="rail"></div>
+  </div>
+</section>
+
+<!-- ================================================================ TWO VIEWPOINTS -->
+<section id="views">
+  <div class="wrap">
+    <p class="eyebrow">Either viewpoint</p>
+    <h2>One task, filmed twice.<br><em>Re-enacted twice, independently.</em></h2>
+    <p class="lead">ACE records every take with room cameras and a head-mounted camera at once. Here the same task, putting a green and a yellow block into a steel tray, is read by two separate agent sessions that never share information: one from the head camera, where the body is almost never in view, and one from the room camera.</p>
+    <div class="twoview">
+      <div class="tv-row rv">
+        <div class="lab"><b>Head camera</b>egocentric, body out of view</div>
+        <div class="panel"><video data-src="assets/videos/nc14_ego_src.mp4" poster="assets/img/nc14_ego_src.jpg" muted loop playsinline></video><span class="tag"><span class="dot" style="background:#f0a43a"></span>human · head camera</span></div>
+        <div class="ar">→</div>
+        <div class="panel"><video data-src="assets/videos/nc14_ego_third.mp4" poster="assets/img/nc14_ego_third.jpg" muted loop playsinline></video><span class="tag"><span class="dot"></span>re-enacted · verified</span></div>
+      </div>
+      <div class="tv-row rv">
+        <div class="lab"><b>Room camera</b>third person, body visible</div>
+        <div class="panel"><video data-src="assets/videos/nc14_exo_src.mp4" poster="assets/img/nc14_exo_src.jpg" muted loop playsinline></video><span class="tag"><span class="dot" style="background:#f0a43a"></span>human · zed_cam1</span></div>
+        <div class="ar">→</div>
+        <div class="panel"><video data-src="assets/videos/nc14_exo_third.mp4" poster="assets/img/nc14_exo_third.jpg" muted loop playsinline></video><span class="tag"><span class="dot"></span>re-enacted · verified</span></div>
+      </div>
+    </div>
+    <p class="note">In egocentric video the layout is assembled from the parts of the room the camera passes over, the robot's initial heading is the camera heading, and actions are inferred from visible contact and changes in object state.</p>
+  </div>
+</section>
+
+<!-- ================================================================ METHOD -->
+<section class="tint" id="method">
+  <div class="wrap">
+    <p class="eyebrow">Method</p>
+    <h2>Write, compile, <em>check</em>, then render.</h2>
+    <p class="lead">A coding agent writes a specification against a library of what the compiler can execute. A deterministic compiler turns it into whole-body motion. Four checks of increasing cost decide what is kept, and their reports go back to the agent and to the compiler.</p>
+
+    <svg class="pipe rv" viewBox="0 0 1180 258" role="img" aria-label="Pipeline: video, specification, compiler, checks, render">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#19b394"/></marker>
+        <marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#ef5a67"/></marker>
+        <marker id="aha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#d9891c"/></marker>
+      </defs>
+      <path class="fb" d="M836 82 C836 18 344 18 344 82" marker-end="url(#ahr)"/>
+      <text class="fbt" x="590" y="38" text-anchor="middle">report: check · frame · action · parts → the agent revises s (K rounds, mostly ≤ 3)</text>
+      <path class="edln" d="M326 176 C326 232 544 232 544 176" marker-end="url(#aha)"/>
+      <text class="edt" x="435" y="250" text-anchor="middle">3D edits (s → s′) → re-compile &amp; check</text>
+      <path class="fb" d="M800 176 C800 232 626 232 626 176" marker-end="url(#ahr)"/>
+      <text class="fbt" x="713" y="250" text-anchor="middle">dynamics fail → the compiler re-plans</text>
+      <g class="nd"><rect x="0" y="82" width="196" height="94" rx="14"/><text class="num" x="18" y="108">01 · INPUT</text><text class="t1" x="18" y="134">Human video</text><text class="t2" x="18" y="156">first or third person, RGB</text></g>
+      <g class="nd"><rect x="246" y="82" width="196" height="94" rx="14"/><text class="num" x="264" y="108">02 · AGENT</text><text class="t1" x="264" y="134">Specification s</text><text class="t2" x="264" y="156">scene · objects · timed actions</text></g>
+      <g class="nd"><rect x="492" y="82" width="196" height="94" rx="14"/><text class="num" x="510" y="108">03 · COMPILER</text><text class="t1" x="510" y="134">Whole-body motion</text><text class="t2" x="510" y="156">IK + ZMP, checker's model</text></g>
+      <g class="nd dk"><rect x="738" y="82" width="196" height="94" rx="14"/><text class="num" x="756" y="108">04 · CHECKS</text><text class="t1" x="756" y="134">spec · pre · kin · dyn</text><text class="t2" x="756" y="156">kinematics, then MuJoCo</text></g>
+      <g class="nd"><rect x="984" y="82" width="196" height="94" rx="14"/><text class="num" x="1002" y="108">05 · OUTPUT</text><text class="t1" x="1002" y="134">Render + transfer</text><text class="t2" x="1002" y="156">any camera, exact labels</text></g>
+      <path class="flowln" d="M198 129 H242" marker-end="url(#ah)"/>
+      <path class="flowln" d="M444 129 H488" marker-end="url(#ah)"/>
+      <path class="flowln" d="M690 129 H734" marker-end="url(#ah)"/>
+      <path class="flowln" d="M936 129 H980" marker-end="url(#ah)"/>
+    </svg>
+
+    <div class="mgrid">
+      <div class="mcard rv"><div class="k">Read</div><h3>What happens, not how</h3><p>The video is split at sub-task boundaries read from the frames alone. The agent lists furniture, fixtures and objects with category and size, then timed actions: walk, pick, place, pour, open, close, push, pull, hold.</p></div>
+      <div class="mcard rv"><div class="k">Compile</div><h3>Balanced with the checker's model</h3><p>Targets for feet, pelvis, hands and fingers are solved frame by frame with IK under joint-speed limits. The pelvis is shifted to keep the ZMP inside the support polygon, using the same floating-base inverse dynamics as the check.</p></div>
+      <div class="mcard rv"><div class="k">Check</div><h3>Before a frame is rendered</h3><p>Interpenetration, joint limits and speed, foot slip, object support, then MuJoCo inverse dynamics: ZMP margin of at least 1 cm, torques within 80% of their limits, and every grasp must hold in a robot–object co-simulation.</p></div>
+      <div class="mcard rv"><div class="k">Edit</div><h3>In the program, not the pixels</h3><p>Swap an object for another real mesh of its category, shift the layout, add distractors, change materials, pace or gait. Every variant is checked again, so its labels stay exact.</p></div>
+    </div>
+
+    <h3 class="sub-h">Inside one agent session</h3>
+    <p class="sub-p">The watering task of the title video, here the session that read it from the room camera (the title video is the separate head-camera session of the same take). Left: the specification the agent wrote. Right: its log, replayed from the session record.</p>
+    <div class="session">
+      <div class="win rv">
+        <div class="bar"><i></i><i></i><i></i><span>b6_C12/exo/final/s01.toml</span><span class="badge">written by the agent</span></div>
+<pre class="code"><span class="c"># from zed_cam1, 0–7 s · RGB only, no captions</span>
+<span class="h">[prompt]</span>
+<span class="k">title</span>         = <span class="s">"Water the potted plant on the island from the yellow mug"</span>
+<span class="k">source_video</span>  = <span class="s">"zed_cam1"</span>
+<span class="k">source_window</span> = [<span class="n">0</span>, <span class="n">7.0</span>]
+
+<span class="h">[robot]</span>
+<span class="k">start</span> = [<span class="n">0.68</span>, <span class="n">0.9</span>, <span class="n">-180.0</span>]        <span class="c"># x, y, yaw</span>
+
+<span class="h">[[objects]]</span>
+<span class="k">name</span>   = <span class="s">"minion_mug"</span>
+<span class="k">kind</span>   = <span class="s">"cup"</span>
+<span class="k">asset</span>  = <span class="s">"procedural/mug_yellow_blue_band"</span>
+<span class="k">radius</span> = <span class="n">0.042</span>
+<span class="k">height</span> = <span class="n">0.09</span>
+<span class="k">level</span>  = <span class="n">0.6</span>                        <span class="c"># water</span>
+<span class="k">on</span>     = <span class="s">"island"</span>
+<span class="k">xy</span>     = [<span class="n">0.375</span>, <span class="n">0.78</span>]
+
+<span class="h">[[objects]]</span>
+<span class="k">name</span> = <span class="s">"potted_plant"</span>
+<span class="k">kind</span> = <span class="s">"pot_plant"</span>
+<span class="k">on</span>   = <span class="s">"island"</span>
+<span class="k">xy</span>   = [<span class="n">0.335</span>, <span class="n">0.95</span>]
+<span class="c"># + pink cup, sponge, box, chips bag, tissues (distractors)</span>
+
+<span class="h">[[actions]]</span>
+<span class="k">t</span> = [<span class="n">0.0</span>, <span class="n">1.75</span>]
+<span class="k">do</span> = <span class="s">"pick"</span>
+<span class="k">object</span> = <span class="s">"minion_mug"</span>
+<span class="k">hand</span> = <span class="s">"left"</span>
+
+<span class="h">[[actions]]</span>
+<span class="k">t</span> = [<span class="n">1.75</span>, <span class="n">7.0</span>]
+<span class="k">do</span> = <span class="s">"pour"</span>
+<span class="k">object</span> = <span class="s">"minion_mug"</span>
+<span class="k">target</span> = <span class="s">"potted_plant"</span>
+<span class="k">hand</span> = <span class="s">"left"</span>
+<span class="k">level</span> = <span class="n">0.2</span></pre>
+      </div>
+      <div class="win rv">
+        <div class="bar"><i></i><i></i><i></i><span>session b6_C12/exo</span><span class="badge" id="termBadge">replay</span></div>
+        <div class="term" id="term"></div>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="mcard rv"><div class="k">The agent's own notes</div><h3>What it could not see</h3>
+        <ul>
+          <li>The mug's contents: water assumed, level 0.6 → 0.2.</li>
+          <li>The front of the back counter, hidden by the camera angle; filled with a library counter model.</li>
+          <li>The right hand's exact contact with the mug handle at t = 0, partly occluded.</li>
+        </ul>
+      </div>
+      <div class="mcard rv"><div class="k">The agent's own notes</div><h3>Where it simplified, and why</h3>
+        <ul>
+          <li>The mug is already in hand at t = 0; it starts on the island and is picked first.</li>
+          <li>Both hands briefly hold the small mug; written as a left-hand pick only.</li>
+          <li>Lift over the plant, tilt, and return upright are merged into one <span class="mono">pour</span>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ LABELS -->
+<section class="dark" id="labels">
+  <div class="wrap">
+    <p class="eyebrow">Exact labels</p>
+    <h2>Every frame is labeled,<br><em>because nothing was estimated.</em></h2>
+    <p class="lead">Depth, instance masks, cameras, joint angles, torques and object poses are all read from the accepted motion, so they agree with the image by construction. Below, the exported labels are drawn over the rendered video in real time.</p>
+    <div class="lab-grid">
+      <div>
+        <div class="lab-view" id="labView">
+          <video class="rgb" data-src="assets/videos/c12_exo_third.mp4" poster="assets/img/c12_exo_third.jpg" muted loop playsinline></video>
+          <video class="dl" data-src="assets/videos/c12_third_depth.mp4" muted loop playsinline></video>
+          <video class="dl sl" data-src="assets/videos/c12_third_seg.mp4" muted loop playsinline style="display:none"></video>
+          <canvas width="848" height="480"></canvas>
+          <div class="split"></div>
+          <span class="tag">rendered RGB</span><span class="tag r" id="labRight">16-bit depth (mm)</span>
+        </div>
+        <div class="lab-ctl">
+          <button class="playbtn" id="labPlay" aria-label="play / pause">❚❚</button>
+          <button class="tog on" data-l="skel" style="--c:#7fe0c8">joints</button>
+          <button class="tog on" data-l="obj" style="--c:#f0a43a">object pose</button>
+          <button class="tog on" data-l="depth" style="--c:#5b8cff">depth</button>
+          <button class="tog" data-l="masks" style="--c:#f0a43a">instance masks</button>
+          <button class="tog" data-l="trail" style="--c:#c9b4ff">trajectory</button>
+          <input type="range" class="scrub" id="labScrub" min="0" max="140" value="0" aria-label="frame">
+        </div>
+      </div>
+      <div class="readout">
+        <div class="ro-h">Frame <b id="roFrame">0 / 140 · 0.00 s</b></div>
+        <div class="gauge"><span class="nm">ZMP margin to support edge</span><span class="v" id="roZmp">–</span><div class="bar"><i id="gZmp"></i><u data-l="1 cm" style="left:10%"></u></div></div>
+        <div class="gauge"><span class="nm">Peak joint torque / limit</span><span class="v" id="roTau">–</span><div class="bar"><i id="gTau" style="background:var(--amber)"></i><u data-l="80%" style="left:80%"></u></div></div>
+        <div class="gauge"><span class="nm">Ground force, left / right foot</span><span class="v" id="roGrf">–</span><div class="bar"><i id="gGrfL" style="background:var(--blue)"></i></div><div class="bar"><i id="gGrfR" style="background:var(--violet)"></i></div></div>
+        <div class="gauge"><span class="nm">Water in the mug</span><span class="v" id="roLvl">–</span><div class="bar"><i id="gLvl" style="background:#5ec8ff"></i></div></div>
+        <div class="states"><span class="st" id="sHold">left hand holding</span><span class="st" id="sPour">pouring</span><span class="st g" id="sFL">left foot</span><span class="st g" id="sFR">right foot</span></div>
+        <div class="strip-h"><span>43 joint angles</span><span>legs · waist · arms · hands</span></div>
+        <div class="strip" id="stripQ"></div>
+        <div class="strip-h"><span>43 joint torques</span><span id="roMug" class="mono" style="text-transform:none">mug –</span></div>
+        <div class="strip" id="stripT"></div>
+      </div>
+    </div>
+    <div class="label-list rv">
+      <div><b>RGB, two cameras</b><span>head 848×480, 69.4°</span></div>
+      <div><b>Depth</b><span>16-bit, millimeters</span></div>
+      <div><b>Instance masks</b><span>robot, objects, furniture</span></div>
+      <div><b>Cameras</b><span>K, T in OpenCV + Blender</span></div>
+      <div><b>Joint angles</b><span>43 DoF, 20 fps</span></div>
+      <div><b>Joint torques</b><span>inverse dynamics</span></div>
+      <div><b>Ground forces</b><span>per foot, ZMP</span></div>
+      <div><b>Object poses</b><span>6-DoF, co-simulated</span></div>
+      <div><b>Hand poses</b><span>palm + finger links</span></div>
+      <div><b>Semantics</b><span>scene, actions, timing</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ 3D EDITS -->
+<section class="tint" id="edits">
+  <div class="wrap">
+    <p class="eyebrow">Level 1 · 3D specification edits</p>
+    <h2>One program, <em>many scenes and motions</em>.</h2>
+    <p class="lead">Changing objects, furniture or target placements in pixel space breaks 3D labels and physics. Because ReEnact represents a demonstration as a declarative program, structural diversity is generated by editing the specification, re-running the compiler and MuJoCo verifier, and rendering synchronized views with exact labels.</p>
+
+    <div class="tabs" id="edTabs"></div>
+
+    <div class="ed-stage" id="edStage">
+      <div class="ed-left">
+        <div class="ed-col-h">
+          <span><b>Original specification <i>s</i></b> · from human head camera (ACE D03)</span>
+          <span><b id="edColTitle">Edited specification <i>s′</i></b> · <em id="edModeTag">re-verified</em></span>
+        </div>
+        <div class="ed-vgrid">
+          <div class="panel orig" id="edBaseThird">
+            <video muted loop playsinline poster="assets/img/ed_d03_base_third.jpg"></video>
+            <span class="tag"><span class="dot"></span>original · third person</span>
+          </div>
+          <div class="panel edit" id="edVarThird">
+            <video muted loop playsinline></video>
+            <span class="tag"><span class="dot"></span><span id="edTagThird">edited · third person</span></span>
+          </div>
+          <div class="panel orig" id="edBaseFpv">
+            <video muted loop playsinline poster="assets/img/ed_d03_base_fpv.jpg"></video>
+            <span class="tag"><span class="dot"></span>original · G1 head camera</span>
+          </div>
+          <div class="panel edit" id="edVarFpv">
+            <video muted loop playsinline></video>
+            <span class="tag"><span class="dot"></span><span id="edTagFpv">edited · G1 head camera</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="win ed-win">
+        <div class="bar"><i></i><i></i><i></i><span id="edFile">variants/objects1.toml</span><span class="badge" id="edBadge">s → s′ · verified</span></div>
+        <div class="ed-desc" id="edDesc"></div>
+        <pre class="code ed-diff" id="edCode"></pre>
+        <div class="ed-foot" id="edFoot"></div>
+      </div>
+    </div>
+
+    <div class="tcap ed-cap">
+      <div class="mcard rv"><div class="k">Objects &amp; furniture</div><h3>Category-matched 3D meshes</h3><p>Swaps manipulated objects and room furniture across Objaverse, GSO, YCB and PolyHaven while adapting finger grasp closure and collision geometry.</p></div>
+      <div class="mcard rv"><div class="k">Placements &amp; trajectories</div><h3>Re-compiled whole-body motion</h3><p>Perturbs start and goal coordinates and spawns tabletop distractors; the compiler plans new footsteps, reaches and load-aware ZMP shifts.</p></div>
+      <div class="mcard rv"><div class="k">Gate-protected</div><h3>Checked before rendering</h3><p>Every edited specification must pass kinematic and MuJoCo co-simulation checks (in this 9-variant batch, <span class="mono">scene2</span> failed a 1-frame finger slip check and was automatically rejected).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ TRANSFER -->
+<section id="transfer">
+  <div class="wrap">
+    <p class="eyebrow">Level 2 · Sim-to-real transfer</p>
+    <h2>One motion, <em>many worlds</em>.</h2>
+    <p class="lead">A video model conditioned only on the rendered depth changes lighting, materials and background. The number, order and rate of frames stay the same, so every label of the simulated sequence still applies to the real-looking one. Each set shows the G1 head camera: simulation, its depth and instance masks, then three appearances of the same motion.</p>
+    <div class="tabs" id="trTabs"></div>
+    <div class="tgrid" id="trGrid"></div>
+    <div class="tcap">
+      <div class="mcard rv"><div class="k">Condition</div><h3>Rendered depth only</h3><p>Cosmos3-Nano-Sim-Transfer (4-step distilled) sees the depth of the accepted motion; geometry, hand pose and object placement are pinned by it.</p></div>
+      <div class="mcard rv"><div class="k">Vary</div><h3>Lighting, floors, object colors</h3><p>Each variant samples a lighting preset, a floor material and, for manipulation, an object color. Scene changes are made in the specification instead.</p></div>
+      <div class="mcard rv"><div class="k">Keep</div><h3>Labels untouched</h3><p>Depth and masks estimated from the output are compared with the labels, and a sequence is kept only when they still agree.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ RESULTS -->
+<section class="tint" id="results">
+  <div class="wrap">
+    <p class="eyebrow">Results</p>
+    <h2>Reconstruction yields <em>no</em> physically feasible motion.</h2>
+    <p class="lead">Every method makes one unassisted attempt per video and viewpoint, and all are scored by the same kinematic checker and the same MuJoCo dynamics check. Each baseline is also scored on its own benchmark, paired with ReEnact on the same videos, so the domain is not to blame.</p>
+    <div class="res stack">
+      <div class="rcard rv">
+        <h3>Re-enactment vs. reconstruction</h3>
+        <p class="sub">Pass rates in %. Outputs: 43-DoF robot (GRAIL hands only open/close), object tracks, simulation scene (GRAIL: table only), and a timeline covering at least 90% of the clip. Kin.: penetration, foot sinking and slip, joint position and speed limits, hand–object proximity, support. Phys.: all outputs delivered and both Kin. and MuJoCo dynamics passed.</p>
+        <div class="tscroll">
+        <table class="cmp wide">
+          <thead>
+            <tr><th rowspan="2">Setting / view</th><th rowspan="2">Method</th><th class="c" colspan="4">Outputs</th><th class="n" rowspan="2">Kin. (%) ↑</th><th class="n" rowspan="2">Phys. (%) ↑</th></tr>
+            <tr><th class="c">Robot</th><th class="c">Obj.</th><th class="c">Scene</th><th class="c">Time</th></tr>
+          </thead>
+          <tbody>
+            <tr class="grp"><td colspan="8">Dual-view ACE household clips</td></tr>
+            <tr><td rowspan="2" class="set">Room camera</td><td>GRAIL</td><td class="c x">✕</td><td class="c x">✕</td><td class="c x">✕</td><td class="c x">✕</td><td class="n z">0.0</td><td class="n z">0.0</td></tr>
+            <tr class="ours"><td>ReEnact</td><td class="c v">✓</td><td class="c v">✓</td><td class="c v">✓</td><td class="c v">✓</td><td class="n">94.4</td><td class="n g">88.7</td></tr>
+            <tr><td rowspan="2" class="set">Head camera</td><td>V2D</td><td class="c v">✓</td><td class="c v">✓</td><td class="c x">✕</td><td class="c v">✓</td><td class="n z">0.0</td><td class="n z">0.0</td></tr>
+            <tr class="ours"><td>ReEnact</td><td class="c v">✓</td><td class="c v">✓</td><td class="c v">✓</td><td class="c v">✓</td><td class="n">91.5</td><td class="n g">87.3</td></tr>
+            <tr class="grp"><td colspan="8">Native baseline benchmarks (paired on the same videos)</td></tr>
+            <tr><td rowspan="2" class="set">GRAIL data</td><td>GRAIL, released</td><td class="c x">✕</td><td class="c v">✓</td><td class="c x">✕</td><td class="c v">✓</td><td class="n">52.9</td><td class="n z">0.0</td></tr>
+            <tr class="ours"><td>ReEnact</td><td class="c v">✓</td><td class="c v">✓</td><td class="c v">✓</td><td class="c v">✓</td><td class="n">88.2</td><td class="n g">88.2</td></tr>
+            <tr><td rowspan="2" class="set">V2D data</td><td>V2D, run by us</td><td class="c v">✓</td><td class="c v">✓</td><td class="c x">✕</td><td class="c v">✓</td><td class="n z">0.0</td><td class="n z">0.0</td></tr>
+            <tr class="ours"><td>ReEnact</td><td class="c v">✓</td><td class="c v">✓</td><td class="c v">✓</td><td class="c v">✓</td><td class="n">76.5</td><td class="n g">76.5</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="rnote">Both baselines receive ground-truth object meshes. On ACE, GRAIL yields no trajectory (missing non-rigid or articulated meshes, undetected interactions, or rejection by its own validity filter), and every V2D trajectory violates Kin. (joint-limit breaches, sunk feet, lost hand–object contact). GRAIL's released tabletop motions pass Kin. on 52.9% but none pass the ZMP, 80% torque and torque-limited multi-finger grasp checks. ReEnact uses uncalibrated RGB only and passes both checks on 82.4% of the same external videos. On ACE clips held out until the compiler, checks and library were frozen, Phys. reaches 91.1% (86.0% on clips seen during development), and 88.8% of physically valid runs reproduce the human's task in an audit against the source video.</p>
+      </div>
+      <div class="rcard rv">
+        <h3>What makes compiled motion feasible</h3>
+        <p class="sub">Compiler ablations on 80 regression segments. (a) Cumulative addition of the four balance components; (b) local dynamic re-planning. Kin. / Dyn.: segments passing kinematics / MuJoCo dynamics. ZMP fr.: frames with &lt; 1 cm ZMP margin. CPU-min: mean compile + check time per segment.</p>
+        <div class="tscroll"><table class="cmp abl" id="abl"></table></div>
+        <p class="rnote">Savitzky–Golay derivatives remove single-frame acceleration spikes (ZMP frames 3206 → 156). Load-aware floating-base inverse dynamics aligns the compiler's ZMP with the MuJoCo check and gives the largest jump (37 → 60). Re-planning rescues four borderline segments at 1.7× the CPU time; on top of point masses it retries 52 segments at 3.4× the cost and rescues none: bounded retries do not make up for an inaccurate balance model.</p>
+      </div>
+    </div>
+
+    <h3 class="sub-h res-h">Re-enactments train a stronger humanoid VLA</h3>
+    <p class="sub-p">Ψ<sub>0</sub> in the public SIMPLE benchmark. The agent sees only head-camera RGB of each demonstration, never the recorded commands, and every re-enacted episode is compiled in that episode's scene.</p>
+    <div class="res">
+      <div class="rcard rv">
+        <h3>Re-enacted vs. original demonstrations</h3>
+        <p class="sub">All 17 tasks, 680 closed-loop episodes; success in %, successes in parentheses. Continued runs train the released 20k-step checkpoint for 10k steps with one recipe and seed and differ only in training data.</p>
+        <table class="cmp">
+          <thead><tr><th>Training data</th><th class="n">Success (%) ↑</th><th class="n">Δ vs. original</th></tr></thead>
+          <tbody>
+            <tr class="grp"><td colspan="3">Released checkpoint</td></tr>
+            <tr><td>20k steps</td><td class="n">56.5 (384)</td><td class="n z">−5.9</td></tr>
+            <tr><td>30k steps</td><td class="n">55.3 (376)</td><td class="n z">−7.1</td></tr>
+            <tr class="grp"><td colspan="3">+10k steps from 20k, same recipe</td></tr>
+            <tr><td>Original demonstrations</td><td class="n">62.4 (424)</td><td class="n">0.0</td></tr>
+            <tr><td>Edited replay</td><td class="n">58.2 (396)</td><td class="n z">−4.1</td></tr>
+            <tr class="ours"><td>Re-enacted (ReEnact)</td><td class="n g">66.6 (453)</td><td class="n g">+4.3</td></tr>
+          </tbody>
+        </table>
+        <p class="rnote">Edited replay replays the recorded commands in perturbed scenes. Re-running a fixed checkpoint changes its total by 3–12 episodes. Compiled motions carry 7–95× lower waist-command jerk and lead or tie on 9 of 17 tasks.</p>
+      </div>
+      <div class="rcard rv">
+        <h3>16-task SIMPLE, L0–L2</h3>
+        <p class="sub">Left: multi-task baselines as reported in SIMPLE. Right: our evaluation on the public benchmark over the same 16 tasks and splits. Δ is the L0–L2 average difference from each group's Ψ<sub>0</sub> anchor.</p>
+        <div class="tscroll">
+        <table class="cmp simple">
+          <thead>
+            <tr><th></th><th class="c" colspan="5">Reported in SIMPLE</th><th class="c" colspan="3">Ours, public SIMPLE</th></tr>
+            <tr><th>Level</th><th class="n">π<sub>0.5</sub></th><th class="n">GR00T N1.6</th><th class="n">Cosmos3-Nano</th><th class="n">DreamZero</th><th class="n">Ψ<sub>0</sub></th><th class="n">Ψ<sub>0</sub> 20k</th><th class="n">Ψ<sub>0</sub> 30k</th><th class="n hl">Ψ<sub>0</sub> ReEnact</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>L0</td><td class="n">40.6</td><td class="n">60.0</td><td class="n">59.1</td><td class="n">64.4</td><td class="n">64.4</td><td class="n">61.2</td><td class="n">56.2</td><td class="n hl">73.1</td></tr>
+            <tr><td>L1</td><td class="n">28.8</td><td class="n">55.6</td><td class="n">55.3</td><td class="n">58.1</td><td class="n">59.7</td><td class="n">62.5</td><td class="n">63.1</td><td class="n hl">69.4</td></tr>
+            <tr><td>L2</td><td class="n">30.6</td><td class="n">42.2</td><td class="n">45.6</td><td class="n">46.9</td><td class="n">48.8</td><td class="n">61.2</td><td class="n">59.4</td><td class="n hl">63.8</td></tr>
+            <tr class="avg"><td>Avg</td><td class="n">33.3</td><td class="n">52.6</td><td class="n">53.3</td><td class="n">56.5</td><td class="n">57.6</td><td class="n">61.7</td><td class="n">59.6</td><td class="n hl">68.8</td></tr>
+            <tr><td>Δ vs. Ψ<sub>0</sub></td><td class="n z">−24.3</td><td class="n z">−5.0</td><td class="n z">−4.3</td><td class="n z">−1.1</td><td class="n">0.0</td><td class="n">+2.1</td><td class="n">0.0</td><td class="n hl g">+9.2</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="rnote">The 16 tasks are all 17 SIMPLE tasks except BendPickAndPlaceOnSofaMP. The two Ψ<sub>0</sub> anchors differ because the public evaluator was updated after SIMPLE's table.</p>
+      </div>
+    </div>
+    <div class="zt rv">
+      <div class="k">Zero teleoperation</div>
+      <p>Trained only on <b>500 ReEnact trajectories</b> compiled via 3D edits from anonymized human videos of five obstacle-constrained box-carrying tasks, Ψ<sub>0</sub> reaches <b>86%</b> in-distribution success with paired egocentric and third-person views (48% ego-only) and <b>55.0%</b> across 40 unseen shifted scenes per task (23.5% ego-only).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ BIBTEX -->
+<section id="bibtex" style="padding:84px 0">
+  <div class="wrap">
+    <p class="eyebrow">Citation</p>
+    <div class="bib">
+      <button class="copy" id="copyBib">copy</button>
+<pre id="bibText">@article{chen2026reenact,
+  title   = {Re-enact, Don't Reconstruct: Compiling Human Videos into
+             Physically Grounded Humanoid Data},
+  author  = {Chen, Zhuo and Yang, Yuyu and Zhang, Heyang and Li, Chengkun and
+             Li, Chenglei and Ren, Zhongxing and Lei, Haoyu and Ding, Ling and
+             Gu, Yi and Su, Peng and Pan, Jin},
+  journal = {arXiv preprint arXiv:2612.01632},
+  year    = {2026}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Source videos: ACE-Data-0 (ACERobotics). Robot: Unitree G1 with Dex3-1 hands. All robot motion shown is generated, not teleoperated.</span>
+    <span>© 2026 ReEnact authors · <a href="https://arxiv.org/abs/2612.01632">arXiv:2612.01632</a></span>
+  </div>
+</footer>
+
+<script src="assets/data/demos.js?v=17"></script>
+<script src="assets/data/transfer.js?v=17"></script>
+<script src="assets/data/labels_c12.js?v=17"></script>
+<script src="static/js/main.js?v=17"></script>
+</body>
+</html>
