@@ -10,13 +10,14 @@ Project page for **Re-enact, Don't Reconstruct: Compiling Human Videos into Phys
 
 ```bibtex
 @article{chen2026reenact,
-  title   = {Re-enact, Don't Reconstruct: Compiling Human Videos into
-             Physically Grounded Humanoid Data},
-  author  = {Chen, Zhuo and Yang, Yuyu and Zhang, Heyang and Li, Chengkun and
-             Li, Chenglei and Ren, Zhongxing and Lei, Haoyu and Ding, Ling and
-             Gu, Yi and Su, Peng and Pan, Jin},
-  journal = {arXiv preprint arXiv:2612.01632},
-  year    = {2026}
+  title         = {Re-enact, Don't Reconstruct: Compiling Human Videos into Physically Grounded Humanoid Data},
+  author        = {Zhuo Chen and Yuyu Yang and Heyang Zhang and Chengkun Li and Chenglei Li and Zhongxing Ren and Haoyu Lei and Ling Ding and Yi Gu and Peng Su and Jin Pan},
+  journal       = {arXiv preprint arXiv:2612.01632},
+  year          = {2026},
+  eprint        = {2612.01632},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.01632}
 }
 ```
 
