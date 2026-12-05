@@ -253,6 +253,7 @@ h3 { font-size: 19px; letter-spacing: -.01em; margin: 0 0 8px; font-weight: 600;
 .pipe .edt { font-family: var(--mono); font-size: 11px; fill: #b86f0d; }
 .pipe .fb { fill: none; stroke: var(--rose); stroke-width: 1.6; stroke-dasharray: 4 6; animation: dash 1.6s linear infinite reverse; opacity: .9; }
 .pipe .fbt { font-family: var(--mono); font-size: 11px; fill: var(--rose); }
+.pipe .fbt, .pipe .edt { paint-order: stroke; stroke: var(--paper-2); stroke-width: 5px; stroke-linejoin: round; }
 @keyframes dash { to { stroke-dashoffset: -26; } }
 .mgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 34px 0 72px; }
 .mcard { padding: 20px 20px 18px; border-radius: var(--r); background: #fff; border: 1px solid var(--line); }
